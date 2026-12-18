@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>سجل قراءات العدّاد — VIZORA</title>
+<meta name="description" content="سجّل قراية الكهرباء أو المياه أو الغاز كل شهر، وشوف الاستهلاك والتكلفة والفرق عن الشهر اللي فات — البيانات على جهازك.">
+<style>
+:root{--bg:#f4f6fa;--card:#fff;--ink:#152030;--muted:#5e6b7c;--line:#e3e8f0;--accent:#0f5c4d;--soft:#e6f3ef}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.7;font-size:15px}
+.wrap{max-width:720px;margin:0 auto;padding:16px 12px 40px}
+header h1{font-size:1.3rem;margin:0 0 4px}
+header p{margin:0 0 14px;color:var(--muted);font-size:.88rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+label{display:block;font-size:.82rem;color:var(--muted);margin-bottom:4px}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;font:inherit;background:#fff;color:inherit}
+.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+button{cursor:pointer;border:0;border-radius:10px;padding:11px 14px;font:inherit;font-weight:700;background:var(--accent);color:#fff;min-height:44px}
+button.ghost{background:var(--soft);color:var(--accent)}
+button.mini{padding:6px 10px;min-height:34px;font-size:.8rem;background:var(--soft);color:var(--accent)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.stat{background:var(--soft);border-radius:12px;padding:10px 12px}
+.stat b{display:block;font-size:1.2rem;color:var(--accent)}
+.stat span{font-size:.78rem;color:var(--muted)}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:right;padding:8px 6px;border-bottom:1px solid var(--line);font-size:.88rem}
+th{color:var(--muted);font-size:.78rem}
+.empty{color:var(--muted);text-align:center;padding:20px 0;font-size:.9rem}
+.note{color:var(--muted);font-size:.78rem;margin:10px 0 0}
+.warn{background:#fff5e0;color:#8a6410;border-radius:8px;padding:6px 10px;font-size:.82rem;margin-top:8px}
+.bar{height:12px;border-radius:8px;background:var(--soft);overflow:hidden;margin:8px 0}
+.bar i{display:block;height:100%;background:var(--accent);width:0}
+.big{font-size:1.6rem;font-weight:700;color:var(--accent)}
+@media(max-width:520px){.grid{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1 data-cms="title">سجل قراءات العدّاد</h1>
+    <p data-cms="subtitle">سجّل قراية الكهرباء أو المياه أو الغاز كل شهر، وشوف الاستهلاك والتكلفة والفرق عن الشهر اللي فات — البيانات على جهازك.</p>
+  </header>
+  <div class="ad-slot" data-slot="top"></div>
+
+  <div class="card">
+    <div class="grid2">
+      <div><label for="kind">نوع العدّاد</label>
+        <select id="kind"><option value="كهرباء">كهرباء (ك.و.س)</option><option value="مياه">مياه (م³)</option><option value="غاز">غاز (م³)</option></select></div>
+      <div><label for="date">تاريخ القراءة</label><input id="date" type="date"></div>
+    </div>
+    <div class="grid2" style="margin-top:8px">
+      <div><label for="value">القراءة على العدّاد</label><input id="value" type="number" inputmode="decimal" placeholder="مثال: 12450"></div>
+      <div><label for="price">سعر الوحدة (ج.م)</label><input id="price" type="number" inputmode="decimal" step="0.01" placeholder="مثال: 1.45"></div>
+    </div>
+    <div class="grid2" style="margin-top:8px">
+      <div><label for="fixed">رسوم ثابتة في الفاتورة (ج.م)</label><input id="fixed" type="number" inputmode="decimal" step="0.01" placeholder="مثال: 12"></div>
+      <div style="display:flex;align-items:flex-end"><button id="add" style="width:100%">حفظ القراءة</button></div>
+    </div>
+    <p id="msg" class="warn" hidden></p>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><b id="s1">—</b><span>استهلاك آخر قراءة</span></div>
+    <div class="stat"><b id="s2">—</b><span>تكلفة آخر قراءة</span></div>
+    <div class="stat"><b id="s3">—</b><span>متوسط الاستهلاك</span></div>
+    <div class="stat"><b id="s4">—</b><span>إجمالي الفترة</span></div>
+  </div>
+
+  <div class="card">
+    <table>
+      <thead><tr><th>التاريخ</th><th>القراءة</th><th>الاستهلاك</th><th>التكلفة</th><th></th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <p class="empty" id="empty">مفيش قراءات لسه — سجّل قراية العدّاد الشهر ده، والاستهلاك هيتحسب لوحده من الفرق.</p>
+    <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+      <button id="csv" class="ghost">تنزيل CSV</button>
+      <button id="clear" class="ghost">مسح الكل</button>
+    </div>
+  </div>
+
+  <p class="note" data-cms="note">الأرقام تقديرية على سعر الوحدة اللي تكتبه إنت — الفاتورة الحقيقية بتيجي من الشركة.</p>
+  <div class="ad-slot" data-slot="bottom"></div>
+</div>
+<script src="app.js?v=1"></script>
+<script src="ui.js?v=1"></script>
+<script src="ads.config.js"></script><script src="ads.js"></script><script src="cms.js"></script>
+</body>
+</html>
